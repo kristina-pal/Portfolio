@@ -1,0 +1,15 @@
+Names	Genre	Year	Dur	Rating	Males	Females	Director	Studio	Country	Budget	Awards
+One Battle After Another	Action	2025	162	9.5	6	4	Paul Anderson	Warner Bros	USA	150	Nominated
+Killers of the Flower Moon	Western	2023	206	9.3	5	5	Martin Scorsese	Apple Studios	USA	200	Major
+Shutter Island	Thriller	2010	138	6.9	7	3	Martin Scorsese	Paramount	USA	80	Major
+The Wolf of Wall Street	Crime	2013	180	7.9	8	2	Martin Scorsese	Red Granite Pictures	USA	100	Major
+Titanic	Romantic	1997	194	8.8	5	5	James Cameron	Paramount	USA	200	Major
+Inception	Action	2010	148	8.7	8	2	Christopher Nolan	Warner Bros	UK	160	Nominated
+Don't Look Up	Comedy	2021	138	5.6	6	4	Adam McKay	Hyperobject Industries	USA	75	Nominated
+Once Upon a Time... In Hollywood	Comedy	2019	161	8.6	6	4	Quentin Tarantino	Columbia Pictures	UK	90	Nominated
+Gangs of New York	Drama	2002	167	7.2	8	2	Martin Scorsese	Miramax 	Italy	98	Major
+Catch Me if You Can	Crime	2002	141	9.6	7	3	Steven Spielberg	DreamWorks	USA	52	Nominated
+The Departed	Crime	2006	151	9.1	9	1	Martin Scorsese	Warner Bros	USA	90	Major
+The Great Gatsby	Crime	2013	142	4.8	6	4	Baz Luhrmann	Bazmark Productions	AUS 	190	Major
+The Revenant	Western	2015	156	7.8	8	2	Alejandro Inarritu	New Regency	USA	135	Major
+Romeo & Juliet	Romantic	1996	120	7.4	6	4	Baz Luhrmann	Bazmark Productions	USA	14	Nominated

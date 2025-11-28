@@ -1,0 +1,177 @@
+---
+title: "Portfolio"
+author: "Kristina Palesheva"
+date: "2025-11-28"
+output: pdf_document
+---
+![DiCaprio Movies](di.jpg){width=40%}
+
+## Introduction
+The top 15 Leonardo DiCaprio movies were collected from
+https://www.rottentomatoes.com/search?search=dicaprio
+to create the dataset used in this portfolio.
+
+I chose this dataset because Leonardo DiCaprio has been my favorite actor since childhood and his films have accompanied me through various stages of my life. Working with this dataset allows me to explore something personally meaningful while applying statistical and data visualisation methods in a practical context.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(knitr)
+library(kableExtra)
+library(magrittr)
+```
+
+```{r}
+m <- read.delim("Di_movies.txt", header = TRUE)
+```
+
+```{r table, echo=FALSE, results='asis'}
+
+library(knitr)
+library(kableExtra)
+
+cat("\\setlength{\\tabcolsep}{3pt}\n")
+
+kable(head(m), "latex", booktabs = TRUE) %>%
+  kable_styling(font_size = 6, full_width = FALSE,latex_options = c("hold_position", "scale_down"))
+```
+
+As we can see, each movie entry includes the following variables:
+Name, Genre, Year of production, Duration (minutes), Rating, the male-to-female ratio among the 10 main characters, Director, Production Studio, Country of origin, Budget (in millions), and Awards.
+
+## Visualisation
+
+First of all, I would like to examine the distribution of film ratings and budgets by creating histograms, which provide a clear overview of how each variable is spread across the dataset.
+
+```{r, echo=FALSE}
+
+par(mfrow = c(1, 2))
+hist(m$Rating, col = "pink", xlab = "Rating", main = "Distribution of Film Rating")
+hist(m$Budget, col = "lightgreen", xlab = "Budget", main = "Distribution of Film Budget")
+```
+The distribution of film ratings is slightly right-skewed, with most films receiving high ratings (7–10). This suggests that the dataset mainly includes well-rated or popular films.
+
+The distribution of film budgets shows a wide and uneven spread, without a clear normal pattern. Most films cluster around 50–120 million, but there are also several higher-budget films reaching up to 200 million, creating a right-hand tail. This indicates substantial variation in production scale across the films.
+
+Overall, while ratings tend to be high, budgets vary considerably.
+
+
+Secondly, I would like to assess whether a film’s budget influences its rating. To do this, I visualised the relationship between the two variables using a scatterplot with a fitted linear regression line. This allows me to see whether higher budgets are associated with higher ratings.
+
+```{r pressure, echo=FALSE}
+plot(m$Budget, m$Rating,
+     xlab = "Budget (millions)",
+     ylab = "Rating",
+     main = "Relationship Between Film Budget and Rating",
+     pch = 19)
+model <- lm(Rating ~ Budget, data = m)
+
+abline(model, col = "red", lwd = 2)
+
+```
+The regression line is almost horizontal, which indicates that budget has little to no effect on a film’s rating. In other words, increasing the budget does not substantially change the expected rating. I find this surprising because I was sure the rating directly depends on the film's budget.
+
+## Linear Regression test
+I would like to confirm this visually observed result with a linear regression test.
+
+1. The p-value is the probability, if the null hypothesis is true, of obtaining the observation or an observation more extreme.
+The p-value for Linear Regression:
+the null that the true slope of the regression line is zero. 
+H_0: B = 0 (no impact)
+This means that, under the null hypothesis, changes in the variable (Budget) have no effect on the variable (Rating).
+
+2. We need 2-sided p-value because we test both directions:
+    - there could be a positive impact,
+    - there could be a negative impact.
+```{r}
+summary(lm(Rating~Budget, data = m))
+```
+3. We can see that p-value is 0.785, or 78.5%, far exceeds required 5%. This means that we fail to reject the null hypothesis, and the regression slope is not statistically significant. Therefore, we can infer that variables Rating and Budget are not correlated. The adjusted R-squared value of 0.006 indicates that the model explains almost none of the variation in film ratings. Together, these results confirm that budget does not meaningfully affect a film’s rating.
+
+## Student t-test
+
+Next I would like to examine whether genre has an effect on a film’s rating. 
+I chose Comedy and Crime as brightest genre in my opinion and applied a Student’s t-test to compare the mean ratings of two different genres, in order to determine whether the difference between them is statistically significant.
+
+1. The null hypothesis states that there is no difference in mean ratings between the Comedy and Crime genres.
+H_0 : mu(Comedy) = mu(Crime)
+
+2. The p-value is the probability, if the null is true, of obtaining the observation, or an observation more extreme. 
+We use a two-sided test because we do not know in advance whether the mean rating of Comedy films is higher or lower than that of Crime films.
+
+```{r}
+t.test(Rating ~ Genre, data = subset(m, Genre %in% c("Comedy", "Crime")))
+```
+3. The p-value is 0.4615, which is far above the 5% significance threshold. This means that there is no statistical evidence of a difference between the mean ratings of the two genres. Therefore, based on this dataset, a film’s rating does not appear to depend on whether it belongs to the Comedy or Crime genre.
+
+## Fisher's exact test
+
+Our dataset includes the number of male and female among the ten main characters of each film. 
+We would like to assess whether having a male majority main cast is associated with receiving a higher film rating.
+
+1. We will consider Male majority as Males > Females and High Rating if Rating >= 8. 
+
+```{r}
+
+M <- matrix(c(sum(m$Rating >= 8 & m$Males > m$Females),
+              sum(m$Rating >= 8 & m$Males <= m$Females),
+              sum(m$Rating <  8 & m$Males > m$Females),
+              sum(m$Rating <  8 & m$Males <= m$Females)),2,2, byrow = TRUE)
+
+dimnames(M) <- list(Rating = c("High", "Low"), Male_majority = c(TRUE, FALSE))
+M
+```
+2. The null hypothesis states that the male majority does not affect the film's rating. 
+H_0 : p(Rating = High given Male_majority) = p(Rating = High)
+We use a two-sided test because we do not know whether male majority casts would increase or decrease the likelihood of receiving a high rating.
+
+```{r}
+fisher.test(M)
+```
+3. The p-value is 0.4615, which exceeds the 5% significance level. This indicates that the observed difference in high ratings between films with and without a male majority cast could easily have occurred by chance. Therefore, there is no statistical evidence that films with a male majority cast achieve higher ratings than those without one.
+
+## Multiple Regression
+
+We aim to predict film budget using both duration (numeric) and country of production (categorical). A multiple linear regression model is appropriate here because it allows us to assess the simultaneous effect of a continuous predictor (duration) and a categorical factor (country) on budget, while also evaluating the relative contribution of each variable.
+
+1. The null hypothesis states that Duration and Country do not predict Budget. 
+H_0 : B(Dur) = B(Country) = 0
+
+We will use two-sided test as we do not know whether Duration or Country increase or decrease the film budget. 
+
+
+```{r, echo=FALSE}
+m$Country <- factor(m$Country, ordered = FALSE)
+m$Country <- relevel(m$Country, ref = "USA")
+```
+
+```{r}
+
+model_budget <- lm(Budget ~ Dur + Country, data = m)
+summary(model_budget)
+```
+2. As we can see, the p-value is 0.009 which smaller than required 5%. This means that we reject the null hypothesis and there is strong evidence to suggest that duration and country together provide a meaningful explanation of budget variation across the films in the dataset. The adjusted R-squared of 0.63 indicate a reasonably tight relationship. Duration is a strong positive predictor (b = 1.93, p = 0.001), indicating that longer films tend to have higher production budgets: each additional minute of duration is associated with an increase of approximately 1.93 million in the predicted budget. Compared to the baseline category (USA), films produced in Australia had significantly higher budgets with an estimated increase of 112.47 million (b = 112.47, p = 0.014). Differences for Italy and the UK were not statistically significant. 
+Overall, Duration and Country have a meaningful effect on film budget.
+
+## Bayes's Theorem
+
+Finally, we would like to estimate the probability that a Leonardo DiCaprio film features a female majority cast. 
+
+As a prior for p we chose a Beta(1.5, 5) distribution, which reflects our expectation that female-majority casts are relatively uncommon in DiCaprio’s filmography.
+In our sample, 2 out of 14 films have a female majority cast.
+
+```{r, echo=FALSE}
+
+p <- seq(0, 1, by = 0.01)
+plot(p, dbeta(p, 1.5 + 2, 5 + 12), ylab = "PDF", type = "l")
+points(p, dbeta(p,1.5, 5), lwd = 2, type = "l", col = "red")
+
+```
+
+The red curve represents the prior Beta(1.5, 5) distribution, which shows our expectation that female majority casts are relatively uncommon in Leonardo DiCaprio films.
+After observing the data (2 female majority films out of 14), the distribution is updated to the posterior Beta(3.5, 17), shown in black.
+The posterior distribution is more concentrated and peaks around p is about 0.18, this means that the estimated probability that DiCaprio appears in a female majority film is less than 20%.
+
+## Conclusions
+
+Fifteen films featuring Leonardo DiCaprio were examined. Ratings were generally high, with most films scoring between 7 and 9. Budgets, however, varied widely. 
+The analysis showed that film ratings do not depend on budget, genre, or the number of male characters in the main cast. We found strong evidence that both duration and country of production have a meaningful effect on budget: longer films tend to have higher budgets, and Australian productions are significantly more expensive than those from the USA, while the UK and Italy show no significant differences. Overall, the results suggest that film popularity (as measured by rating) remains stable across genres, budgets, and cast composition, while budget is mainly driven by production scale and country. And final analysis indicates that it is unlikely that Leonardo DiCaprio will appear in a film where the main cast has a female majority.
